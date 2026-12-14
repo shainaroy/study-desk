@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Theme colors. The color picker (gear button) sets all of these; these are the defaults. */
+  --accent:#24446b; --accent-2:#41597d; --soft:#7f9cc3; --tint:#e3e9f1; --tint-2:#f1f4f8;
+  --paper:#f4f2ed; --card:#fcfbf9; --surface:#fff; --wash:#e8e6e1; --line:#dedbd4;
+  --ink:#1d222c; --ink-soft:#5c6270; --on-accent:#fff; --on-accent-soft:#cfd6e0; --on-soft:#fff;
+  --glow1:#dfe5ee; --glow2:#ebe7df; --gold:#c39a45; --sage:#7d9472;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.05);
+  --head:"Cormorant Garamond",Georgia,serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+body{background:
+  radial-gradient(1200px 500px at 100% -10%, var(--glow1) 0%, transparent 60%),
+  radial-gradient(900px 400px at -10% 0%, var(--glow2) 0%, transparent 55%), var(--paper);min-height:100vh}
+h1,h2,h3{font-family:var(--head);margin:0;font-weight:600;letter-spacing:.2px}
+.num,.day .h,.task .right b,.app .days,.clock,.big{font-variant-numeric:lining-nums tabular-nums}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1300px;margin:0 auto;padding:22px 20px 40px}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.hello h1{font-size:40px;line-height:1;color:var(--accent)}
+.hello h1 em{font-style:italic;color:var(--soft)}
+.hello .sub{color:var(--ink-soft);margin-top:6px}
+.topright{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;box-shadow:var(--shadow)}
+.pill.moon{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.pill.live{background:var(--tint-2);border-color:var(--soft);color:var(--accent);font-weight:600}
+.btn{padding:8px 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:500;font-size:13.5px;transition:transform .15s,background .15s}
+.btn:hover{background:var(--accent-2)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--tint)}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.btn.rose{background:var(--soft)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:18px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;box-shadow:var(--shadow)}
+.day .d{font-weight:600;font-size:13px}
+.day .h{font-family:var(--head);font-size:24px;color:var(--accent);line-height:1.1}
+.day .b{font-size:12px;color:var(--ink-soft)}
+.day.today{border-color:var(--soft);background:linear-gradient(180deg,var(--tint-2),var(--card))}
+.day .warn{font-size:11px;color:var(--accent-2);font-weight:600}
+.finals{display:none;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:var(--on-accent);border-radius:14px;padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow);gap:12px;align-items:center;flex-wrap:wrap}
+.finals.on{display:flex}
+.finals > b{font-family:var(--head);font-size:24px}
+.finals .fx{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.finals .fx span{background:rgba(255,255,255,.15);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.finals .m2{font-size:12.5px;color:var(--on-accent-soft)}
+.finals input{border:0;border-radius:8px;padding:5px 8px;color:var(--ink);background:var(--surface)}
+.finals .btn{background:var(--on-accent);color:var(--accent)}
+#finalsBtn.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.gymrow{display:grid;grid-template-columns:auto auto 1fr;gap:18px;align-items:end;margin-top:8px}
+.gdays{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.gdays button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);font-size:11.5px;font-weight:600;color:var(--ink-soft);background:var(--surface)}
+.gdays button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.gdays button.today{box-shadow:0 0 0 2px var(--soft)}
+.gdays button[disabled]{opacity:.4}
+.lat{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink-soft)}
+.lat input{width:64px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.lat select{flex:1;min-width:120px;padding:5px 8px}
+.men{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 2px;border-bottom:1px dashed var(--line)}
+.men:last-child{border-bottom:0}
+.men b{font-weight:600}
+.men .st{font-size:12.5px;color:var(--ink-soft)}
+.men .when{font-size:12px;font-weight:600;color:var(--soft);text-align:right;white-space:nowrap}
+.men .when.due{color:var(--accent-2)}
+@media (max-width:560px){.gymrow{grid-template-columns:auto auto}.gdays{grid-column:1/-1;justify-content:flex-start}}
+.day.click{cursor:pointer;transition:transform .15s,border-color .15s}
+.day.click:hover{transform:translateY(-2px);border-color:var(--soft)}
+.dv{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.35);display:none;align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto}
+.dv.on{display:flex}
+.dv .panel{background:var(--card);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.25);width:min(520px,100%);padding:18px 18px 12px}
+.dv .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dv .hd b{font-family:var(--head);font-size:26px;color:var(--accent)}
+.blk.done{opacity:.6}
+
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+.col > .card + .card{margin-top:18px}
+.card h2{font-size:26px;color:var(--accent);display:flex;align-items:center;gap:8px}
+.card h2 small{font:500 12px Inter,sans-serif;color:var(--ink-soft);margin-left:auto}
+.spark{color:var(--gold);font-size:16px}
+.muted{color:var(--ink-soft);font-size:13px}
+
+/* weekly reset */
+.reset .items{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px}
+.reset label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;cursor:pointer}
+.reset input{accent-color:var(--accent);margin-top:3px}
+.reset.min .items{display:none}
+
+/* timeline */
+.tl{margin-top:10px}
+.tl .daylabel{font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:14px 0 6px}
+.blk{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;margin-bottom:6px;border:1px solid transparent}
+.blk .t{font-size:12.5px;color:var(--ink-soft)}
+.blk .n{font-weight:500;min-width:0}
+.blk .n span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blk .n i{font-style:normal;font-size:12px;color:var(--ink-soft)}
+.blk.work{background:var(--surface);border-color:var(--line);border-left:4px solid var(--c,#999)}
+.blk.event{background:var(--wash);color:var(--ink-soft)}
+.blk.bed{background:var(--accent);color:var(--on-accent)}
+.blk.bed .t{color:var(--on-accent-soft)}
+.blk.live{box-shadow:0 0 0 2px var(--soft);background:var(--tint-2)}
+.blk .acts{display:flex;gap:6px}
+.livetag{display:inline-block;font:600 10.5px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--on-soft);background:var(--soft);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+
+/* tasks */
+.task{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed var(--line)}
+.task:last-child{border-bottom:0}
+.chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--soft);display:grid;place-items:center;transition:background .15s}
+.chk:hover{background:var(--tint)}
+.chk.on{background:var(--soft);color:var(--on-soft)}
+.task .nm{font-weight:500}
+.task .meta{font-size:12.5px;color:var(--ink-soft);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--c,#eee);color:#2a2c33}
+.bar{height:5px;background:var(--wash);border-radius:9px;overflow:hidden;margin-top:6px;max-width:260px}
+.bar > div{height:100%;background:linear-gradient(90deg,var(--soft),var(--accent))}
+.task .right{text-align:right;font-size:12.5px;color:var(--ink-soft)}
+.task .right b{display:block;font:600 18px var(--head);color:var(--accent)}
+.due-today{color:var(--accent-2);font-weight:600}
+.logrow{display:flex;gap:6px;margin-top:6px}
+.logrow input{width:70px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.empty{color:var(--ink-soft);font-style:italic;padding:8px 2px}
+
+/* focus stats */
+.stats{display:grid;grid-template-columns:auto auto 1fr;gap:18px;align-items:end;margin-top:8px}
+.big{font:700 36px/1 var(--head);color:var(--accent)}
+.big small{display:block;font:500 11px Inter;color:var(--ink-soft);letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:70px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--ink-soft)}
+.bars span{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--soft),var(--accent));min-height:3px}
+
+/* tools */
+.tabs{display:flex;gap:4px;background:var(--wash);border-radius:16px;padding:4px;margin:2px 0 14px}
+.more{position:relative;flex:1 1 auto;display:flex}
+.more .mt{flex:1}
+.more-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:4px;min-width:150px;flex-direction:column;gap:2px}
+.more.open .more-menu{display:flex}
+.more-menu .tab{text-align:left;flex:none}
+.more-menu .tab.on{box-shadow:none;background:var(--tint)}
+.tab{flex:1 1 auto;padding:7px 10px;border-radius:12px;font-size:13px;font-weight:500;color:var(--ink-soft);white-space:nowrap}
+.tab.on{background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
+.pane{display:none}
+.pane.on{display:block}
+.field{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row > .field{flex:1;min-width:120px}
+.tip{background:var(--tint-2);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--ink-soft);margin-top:10px}
+
+/* timer */
+.timer{text-align:center;padding:4px 0}
+.modes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px}
+.modes button{padding:5px 12px;border-radius:999px;border:1px solid var(--line);font-size:12.5px}
+.modes button.on{background:var(--tint);border-color:var(--soft);color:var(--accent);font-weight:600}
+.phase{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-top:8px}
+.clock{font:600 76px/1 var(--head);color:var(--accent);letter-spacing:1px}
+.ring{width:220px;height:220px;margin:6px auto 10px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--soft) var(--p,0%), var(--wash) 0)}
+.ring.brk{background:conic-gradient(var(--sage) var(--p,0%), var(--wash) 0)}
+.ring > div{width:188px;height:188px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.ctrls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.worked{font-size:13px;color:var(--ink-soft);margin-top:8px}
+.custom{display:none;gap:6px;justify-content:center;align-items:center;font-size:13px;margin-top:6px}
+.custom input{width:56px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;text-align:center;background:var(--surface)}
+
+/* claude */
+.cl-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cl-act{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13px;line-height:1.3}
+.cl-act b{display:block;color:var(--accent);font-weight:600;font-size:13.5px;margin-bottom:2px}
+.cl-act span{color:var(--ink-soft);font-size:12px}
+.cl-act:hover{border-color:var(--soft);background:var(--tint-2)}
+.cl-box{width:100%;min-height:84px;margin-top:10px;resize:vertical}
+.cl-go{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.x{color:var(--soft);font-weight:700}
+textarea.field{min-height:110px;resize:vertical}
+
+/* practice */
+.watch{font:600 54px/1 var(--head);color:var(--accent);text-align:center;margin:12px 0 8px}
+.tally{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--ink-soft);margin-top:8px}
+.weak{margin-top:12px}
+.weak div.w{display:grid;grid-template-columns:1fr 110px 48px;gap:10px;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px dashed var(--line)}
+.meter{height:7px;background:var(--wash);border-radius:9px;overflow:hidden}
+.meter span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--soft))}
+
+/* music, calc, board, apps */
+.music iframe{width:100%;height:380px;border:0;border-radius:12px;margin-top:10px}
+.hint{font-size:12.5px;color:var(--ink-soft);margin-top:6px}
+#calc{width:100%;height:440px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.wb-wrap{position:relative}
+.wb-tools{position:absolute;top:10px;left:10px;z-index:2;display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 8px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.sw{width:18px;height:18px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 2px var(--accent)}
+.wb-sep{width:1px;height:16px;background:var(--line);margin:0 2px}
+.wb-tools .ic{width:26px;height:26px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--ink-soft);cursor:pointer;padding:0}
+.wb-tools .ic:hover,.wb-tools .ic.on{background:var(--tint);color:var(--accent)}
+.wb-tools .ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wb-dump{position:absolute;top:10px;right:10px;z-index:2;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.wb-dump:hover{background:var(--tint)}
+#wb{display:block;width:100%;height:440px;background:var(--surface);border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair;
+  background-image:radial-gradient(var(--line) 1px,transparent 1.3px);background-size:22px 22px}
+.dump{display:none;background:var(--tint-2);border:1px solid var(--soft);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px;color:var(--accent);justify-content:space-between;align-items:center;gap:10px}
+.apps{display:grid;gap:10px}
+.app{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.app .days{font:700 30px/1 var(--head);color:var(--accent);min-width:56px;text-align:center}
+.app .days small{display:block;font:500 10.5px Inter;color:var(--ink-soft);letter-spacing:.06em;text-transform:uppercase}
+.app .pn{font-weight:600}
+.app .inf{font-size:12.5px;color:var(--ink-soft)}
+.app .st{font-size:12px;color:var(--soft);font-weight:600;white-space:nowrap}
+
+/* methods */
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.m h3{font-size:21px;color:var(--accent)}
+.m p{margin:0;font-size:13px}
+.m .for{font-size:12px;color:var(--ink-soft)}
+.m .for b{color:var(--soft);font-weight:600}
+.m .btn{align-self:flex-start;margin-top:auto}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--wash),var(--card),var(--wash));background-size:200% 100%;animation:sh 1.2s infinite;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+
+@media (max-width:980px){
+  .grid{grid-template-columns:1fr}
+  .week{grid-template-columns:repeat(4,1fr)}
+  .hello h1{font-size:32px}
+}
+@media (max-width:560px){
+  .wrap{padding:16px 14px 32px}
+  .week{grid-template-columns:repeat(3,1fr)}
+  .blk{grid-template-columns:70px 1fr}
+  .blk .acts{grid-column:1/-1;justify-content:flex-end}
+  .clock{font-size:60px}
+  .methods,.reset .items{grid-template-columns:1fr}
+  .stats{grid-template-columns:auto auto;}
+  .stats .bars{grid-column:1/-1}
+}
+
+/* settings: colors, name */
+.gear{width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--accent);display:grid;place-items:center;box-shadow:var(--shadow)}
+.gear:hover{background:var(--tint)}
+.gear svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.set h3{font-size:20px;color:var(--accent);margin:14px 0 6px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.preset{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);font-size:12px;text-align:left}
+.preset.on{box-shadow:0 0 0 2px var(--accent)}
+.preset .dots{display:flex;gap:4px;margin-bottom:5px}
+.preset .dots i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.picks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.picks label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-soft)}
+.picks input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:2px;cursor:pointer}
+@media (max-width:560px){.presets{grid-template-columns:repeat(2,1fr)}.picks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="hello">
+      <h1 id="greet">Good evening</h1>
+      <div class="sub" id="today"></div>
+    </div>
+    <div class="topright">
+      <span class="pill live" id="livePill" style="display:none"></span>
+      <span class="pill moon" id="lights">&#9790; lights out &mdash;</span>
+      <button class="btn ghost sm" id="openSheet">Open sheet</button>
+      <a class="btn ghost sm" id="openCal" style="text-decoration:none;display:inline-block" href="https://calendar.google.com/calendar/r/week" target="_blank" rel="noopener">Calendar</a>
+      <button class="btn ghost sm" id="finalsBtn">Finals mode</button>
+      <button class="btn sm" id="refresh">Refresh</button>
+      <button class="gear" id="gearBtn" title="Colors and settings" aria-label="Colors and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </div>
+
+  <div class="finals" id="finalsBar"></div>
+  <div class="week" id="week"></div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="tabs mode" id="mode"><button class="tab on" data-m="school">School</button><button class="tab" data-m="extras"><span id="extrasLabel">Extras</span> <span id="extrasCount" class="muted"></span></button></div>
+      <div class="card reset" id="resetCard">
+        <h2><span class="spark">&#10022;</span> Weekly reset <small id="resetNote"></small></h2>
+        <div class="muted" id="resetSub">Ten minutes on Sunday keeps the whole week from piling up.</div>
+        <div class="items" id="resetItems"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="spark">&#10022;</span> Tonight's plan <small id="planNote"></small></h2>
+        <div class="tl" id="plan"><div class="skel"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:85%"></div></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="spark">&#10022;</span> Due this week <small id="dueNote"></small></h2>
+        <div id="tasks"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+      </div>
+
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <h2><span class="spark">&#10022;</span> Your focus</h2>
+        <div class="stats">
+          <div class="big" id="streak">0<small>day streak</small></div>
+          <div class="big" id="weekHrs">0<small>hours this week</small></div>
+          <div class="bars" id="bars"></div>
+        </div>
+        <div class="lat"><span>Studied somewhere else?</span><input id="latMin" type="number" min="1" max="600" placeholder="min"><select class="field" id="latTask"></select><button class="btn sm" id="latGo">+ Log</button></div>
+      </div>
+
+      <div class="card" id="gymCard">
+        <h2><span class="spark">&#10022;</span> Workouts <small id="gymNote"></small></h2>
+        <div class="gymrow">
+          <div class="big" id="gymStreak">0<small>week streak</small></div>
+          <div class="big" id="gymWeek">0<small>this week</small></div>
+          <div class="gdays" id="gymDays"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs" id="tabs">
+          <button class="tab on" data-p="timer">Focus</button>
+          <button class="tab" data-p="claude">✦ Claude</button>
+          <button class="tab" data-p="sched">Schedule</button>
+          <button class="tab" data-p="practice">Practice</button>
+          <button class="tab" data-p="music">Music</button>
+          <div class="more"><button class="tab mt" id="moreBtn">More ▾</button>
+            <div class="more-menu" id="moreMenu">
+              <button class="tab" data-p="calc">Desmos</button>
+              <button class="tab" data-p="wb">Board</button>
+              <button class="tab" data-p="deadlines">Deadlines</button>
+              <button class="tab" data-p="methods">Methods</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOCUS -->
+        <div class="pane on" id="p-timer">
+          <div class="timer">
+            <select class="field" id="tSel"><option value="">Just focusing (no assignment)</option></select>
+            <div class="modes" id="modes">
+              <button data-m="pomodoro" class="on">Pomodoro 25/5</button>
+              <button data-m="deep">Deep work 50/10</button>
+              <button data-m="sprint">Sprint 15/3</button>
+              <button data-m="custom">Custom</button>
+            </div>
+            <div class="custom" id="customBox">Work <input id="cWork" type="number" min="5" max="180" value="40"> min · Break <input id="cBrk" type="number" min="1" max="60" value="8"> min</div>
+            <div class="phase" id="phase">Focus · round 1 of 4</div>
+            <div class="ring" id="ring"><div><div class="clock" id="clock">25:00</div></div></div>
+            <div class="ctrls">
+              <button class="btn" id="tGo">Start</button>
+              <button class="btn ghost" id="tSkip">Skip</button>
+              <button class="btn ghost" id="tStop">Stop &amp; log</button>
+              <button class="btn ghost" id="tDone">Done &#10003;</button>
+            </div>
+            <div class="worked" id="worked">0 min this session</div>
+            <div class="tip" id="tTip">Pick an assignment, then hit Start. That's what tells your calendar you've actually started. Until then, your blocks keep sliding later.</div>
+          </div>
+        </div>
+
+        <!-- CLAUDE -->
+        <div class="pane" id="p-claude">
+          <select class="field" id="cTask"><option value="">Nothing specific</option></select>
+          <div class="cl-acts" id="clActs"></div>
+          <textarea class="field cl-box" id="cAsk" placeholder="Ask anything, or paste your notes, the prompt, or your draft here. It all gets sent along."></textarea>
+          <div class="cl-go"><button class="btn" id="cSend">Ask Claude ↗</button><span class="muted">Opens Claude in a new tab with your assignment, due date, and tonight's plan filled in.</span></div>
+          <div class="tip">Pasting the actual prompt, notes, or rubric gets you way better help than just the title. Claude can't see your class website, so give it what it needs.</div>
+        </div>
+
+        <!-- SCHEDULE -->
+        <div class="pane" id="p-sched">
+          <input class="field" id="sTitle" placeholder="What is it? (practice, club meeting, dentist...)">
+          <div class="row" style="margin-top:8px">
+            <input class="field" type="date" id="sDate" style="max-width:160px">
+            <input class="field" type="time" id="sStart" style="max-width:120px"> <span class="muted">to</span>
+            <input class="field" type="time" id="sEnd" style="max-width:120px">
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="muted">Drive there <input class="field" type="number" id="sBefore" min="0" step="5" value="0" style="width:70px"> min</label>
+            <label class="muted">Drive home <input class="field" type="number" id="sAfter" min="0" step="5" value="0" style="width:70px"> min</label>
+          </div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="sAdd">Add &amp; re-plan</button></div>
+          <div class="tip" id="schedTip">Goes on your Google Calendar. Homework gets planned around it automatically, with time to settle in once you're home.</div>
+          <div style="margin-top:14px"><b style="font-size:13px">Coming up (added here)</b><div id="sList" class="muted" style="margin-top:6px">Loading...</div></div>
+        </div>
+
+        <!-- PRACTICE -->
+        <div class="pane" id="p-practice">
+          <div class="row">
+            <select class="field" id="pCls" style="max-width:150px"><option>Other</option></select>
+            <input class="field" id="pTopic" list="topicList" placeholder="Topic (e.g. fractions, the French Revolution)"><datalist id="topicList"></datalist>
+          </div>
+          <div class="watch" id="watch">0:00</div>
+          <div class="ctrls">
+            <button class="btn" id="pStart">Start problem</button>
+            <button class="btn ghost" id="pGood" disabled>&#10003; Got it</button>
+            <button class="btn ghost" id="pMiss" disabled>&#10007; Missed</button>
+          </div>
+          <div class="tally"><span id="tGood">0 right</span><span id="tMiss">0 missed</span><span id="tAvg">avg 0:00</span></div>
+          <div class="weak"><h3 style="font-size:20px;color:var(--accent);margin-top:6px">Drill these next</h3><div id="weakList" class="muted">Log a few problems and your weakest topics show up here.</div></div>
+          <div class="tip">Try every problem cold before peeking. A real attempt, even a wrong one, teaches more than reading the solution. Mix topics instead of doing 20 of the same kind (interleaving).</div>
+        </div>
+
+        <!-- MUSIC -->
+        <div class="pane music" id="p-music">
+          <input class="field" id="spLink" placeholder="Paste a Spotify playlist, album or song link">
+          <div class="hint">Full songs play when you're logged in to Spotify in this browser. Lyrics-free music is easiest to read and write to.</div>
+          <iframe id="spFrame" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        </div>
+
+        <!-- DESMOS -->
+        <div class="pane" id="p-calc"><div id="calc"></div><div class="hint" id="calcHint"></div></div>
+
+        <!-- BOARD -->
+        <div class="pane" id="p-wb">
+          <div class="dump" id="dumpBar"><span id="dumpText"></span><b id="dumpClock" class="num">5:00</b></div>
+          <div class="wb-wrap">
+            <div class="wb-tools">
+              <button class="sw on" data-k="ink" title="Ink"></button>
+              <button class="sw" data-k="accent" title="Main color"></button>
+              <button class="sw" data-k="soft" title="Highlight color"></button>
+              <i class="wb-sep"></i>
+              <button class="ic" id="wbErase" title="Eraser"><svg viewBox="0 0 24 24"><path d="M8 20h11M5 15l9-9 5 5-8 8H8z"/></svg></button>
+              <button class="ic" id="wbUndo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+              <button class="ic" id="wbClear" title="Clear board"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+            </div>
+            <button class="wb-dump" id="wbDump">Brain dump</button>
+            <canvas id="wb"></canvas>
+          </div>
+        </div>
+
+        <!-- DEADLINES -->
+        <div class="pane" id="p-deadlines"><div class="apps" id="deadlines"></div><div class="hint">Add big deadlines (applications, scholarships, programs) to the Deadlines tab of your sheet. <a href="#" id="openDeadlines">Open it</a></div></div>
+
+        <!-- METHODS -->
+        <div class="pane" id="p-methods"><div class="methods" id="methods"></div></div>
+      </div>
+      <div class="card" id="mentCard" style="display:none">
+        <h2><span class="spark">&#10022;</span> Follow up with <small id="mentNote"></small></h2>
+        <div id="ment"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="dv" id="dv"><div class="panel"><div class="hd"><b id="dvTitle"></b><button class="btn ghost sm" id="dvClose">Close</button></div><div id="dvBody"></div></div></div>
+<div class="dv set" id="setv"><div class="panel">
+  <div class="hd"><b>Make it yours</b><button class="btn ghost sm" id="setClose">Close</button></div>
+  <h3>Colors</h3>
+  <div class="presets" id="presets"></div>
+  <h3>Pick your own</h3>
+  <div class="picks">
+    <label>Main color<input type="color" id="cAccent"></label>
+    <label>Highlight<input type="color" id="cSoft"></label>
+    <label>Background<input type="color" id="cPaper"></label>
+  </div>
+  <div class="hint">A dark background switches everything to a dark look.</div>
+  <h3>Headings</h3>
+  <select class="field" id="fontSel"><option value="serif">Elegant serif</option><option value="sans">Clean</option><option value="classic">Classic</option></select>
+  <h3>About you</h3>
+  <div class="row"><input class="field" id="setName" maxlength="40" placeholder="Your first name (for the greeting)"></div>
+  <div class="row" style="margin-top:8px"><input class="field" id="setAbout" maxlength="200" placeholder="About you, for Ask Claude (e.g. high school junior)"></div>
+  <div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost sm" id="setReset">Back to default colors</button><button class="btn sm" id="setSave">Save</button></div>
+  <div class="hint">Saved to your sheet, so it looks the same on every device.</div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+window.onerror = function(msg, src, line){ var d = document.getElementById('__errbar') || document.body.appendChild(document.createElement('div')); d.id = '__errbar'; d.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#fee;color:#900;font:12px monospace;padding:6px;z-index:9999'; d.textContent = 'Error: ' + msg + ' (line ' + line + ')'; };
+// Class colors come from CONFIG.CLASSES in Code.gs.
+var CLASS_COLORS = {}, BORDER = {};
+var D = null, sel = '', SET = { name: '', about: '', extrasLabel: 'Extras', practiceType: 'Test Prep', settleMinutes: 30 };
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('show'); }, 3000); }
+function fmt(ms){ return new Date(ms).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }).replace(' ', ' '); }
+function dkey(ms){ var d = new Date(ms); return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+function mmss(s){ s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function clsOf(title){ var c = String(title).split(' · ')[0]; return CLASS_COLORS[c] ? c : ''; }
+function call(fn, args, ok, quiet){
+  var r = google.script.run.withSuccessHandler(ok || function(){}).withFailureHandler(function(e){ if (!quiet) toast('Something went wrong: ' + (e && e.message || e)); });
+  r[fn].apply(r, args || []);
+}
+function api(name, args, ok, quiet){ call('webApi', [name, args || []], ok, quiet); }
+
+// ---------- theme (the gear button) ----------
+var PRESETS = [
+  { id: 'ink',    n: 'Ink blue',   accent: '#24446b', soft: '#7f9cc3', paper: '#f4f2ed' },
+  { id: 'forest', n: 'Forest',     accent: '#2f5d46', soft: '#86a98f', paper: '#f2f3ed' },
+  { id: 'plum',   n: 'Plum',       accent: '#5b2a5e', soft: '#b58ab8', paper: '#f6f1f4' },
+  { id: 'ocean',  n: 'Ocean',      accent: '#1f5f66', soft: '#6fb0b3', paper: '#eef4f3' },
+  { id: 'clay',   n: 'Terracotta', accent: '#8a3b1f', soft: '#d99272', paper: '#f7efe7' },
+  { id: 'rose',   n: 'Rose',       accent: '#a8456b', soft: '#e3a0b6', paper: '#fbf1f4' },
+  { id: 'slate',  n: 'Slate',      accent: '#3a3f4b', soft: '#8c93a3', paper: '#f2f2f4' },
+  { id: 'night',  n: 'Night',      accent: '#8fb0ff', soft: '#5d77c0', paper: '#14161c' }
+];
+var FONTS = { serif: '"Cormorant Garamond",Georgia,serif', sans: 'Inter,system-ui,sans-serif', classic: 'Georgia,"Times New Roman",serif' };
+var THEME = null;
+function hexRgb(h){ h = String(h || '').replace('#', ''); if (h.length === 3) h = h.replace(/(.)/g, '$1$1'); var n = parseInt(h, 16); return isNaN(n) || h.length !== 6 ? [0, 0, 0] : [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function rgbHex(c){ return '#' + c.map(function(v){ return ('0' + Math.round(Math.max(0, Math.min(255, v))).toString(16)).slice(-2); }).join(''); }
+function mix(a, b, t){ var x = hexRgb(a), y = hexRgb(b); return rgbHex([0, 1, 2].map(function(i){ return x[i] * (1 - t) + y[i] * t; })); }   // t = share of b
+function lum(h){ var c = hexRgb(h).map(function(v){ v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+function validHex(h){ return /^#[0-9a-f]{6}$/i.test(String(h || '')); }
+function cleanTheme(t){
+  var d = PRESETS[0]; t = t || {};
+  return { accent: validHex(t.accent) ? t.accent : d.accent, soft: validHex(t.soft) ? t.soft : d.soft,
+           paper: validHex(t.paper) ? t.paper : d.paper, font: FONTS[t.font] ? t.font : 'serif' };
+}
+function themeVars(t){
+  var dark = lum(t.paper) < .2, v = {};
+  v.accent = t.accent; v.soft = t.soft; v.paper = t.paper;
+  if (dark) {
+    v.card = mix(t.paper, '#ffffff', .05); v.surface = mix(t.paper, '#ffffff', .09); v.wash = mix(t.paper, '#ffffff', .11);
+    v.line = mix(t.paper, '#ffffff', .17); v.ink = '#e9ebf0'; v['ink-soft'] = '#a7acb8';
+    v['accent-2'] = mix(t.accent, '#ffffff', .15); v.tint = mix(v.card, t.soft, .28); v['tint-2'] = mix(v.card, t.soft, .14);
+    v.glow1 = mix(t.paper, t.soft, .16); v.glow2 = t.paper;
+  } else {
+    v.card = mix(t.paper, '#ffffff', .6); v.surface = '#ffffff'; v.wash = mix(t.paper, '#000000', .05);
+    v.line = mix(t.paper, '#000000', .1); v.ink = mix(t.accent, '#14161b', .82); v['ink-soft'] = mix(t.accent, '#5f6470', .8);
+    v['accent-2'] = mix(t.accent, '#ffffff', .16); v.tint = mix(v.card, t.soft, .24); v['tint-2'] = mix(v.card, t.soft, .1);
+    v.glow1 = mix(t.paper, t.soft, .3); v.glow2 = mix(t.paper, '#000000', .035);
+  }
+  v['on-accent'] = lum(t.accent) > .45 ? '#14161b' : '#ffffff';
+  v['on-accent-soft'] = mix(v['on-accent'], t.accent, .25);
+  v['on-soft'] = lum(t.soft) > .5 ? '#14161b' : '#ffffff';
+  v.head = FONTS[t.font];
+  return v;
+}
+function applyTheme(t, save){
+  THEME = cleanTheme(t);
+  var v = themeVars(THEME), root = document.documentElement.style;
+  Object.keys(v).forEach(function(k){ root.setProperty('--' + k, v[k]); });
+  var meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = THEME.paper;
+  [].forEach.call(document.querySelectorAll('.sw'), function(b){ var c = b.dataset.k === 'ink' ? v.ink : THEME[b.dataset.k]; b.dataset.c = c; b.style.background = c; });
+  if (typeof color !== 'undefined' && !erasing) { var on = document.querySelector('.sw.on'); if (on) color = on.dataset.c; }
+  if (save) { store('theme', JSON.stringify(THEME)); }
+}
+try { applyTheme(JSON.parse(store('theme') || 'null')); } catch (e) { applyTheme(null); }
+
+function renderSettings(){
+  var box = $('presets'); box.innerHTML = '';
+  PRESETS.forEach(function(p){
+    var b = el('button', 'preset' + (p.accent === THEME.accent && p.soft === THEME.soft && p.paper === THEME.paper ? ' on' : ''));
+    var dots = el('div', 'dots'); [p.paper, p.accent, p.soft].forEach(function(c){ var i = el('i'); i.style.background = c; dots.appendChild(i); });
+    b.appendChild(dots); b.appendChild(document.createTextNode(p.n));
+    b.onclick = function(){ applyTheme({ accent: p.accent, soft: p.soft, paper: p.paper, font: THEME.font }, true); renderSettings(); };
+    box.appendChild(b);
+  });
+  $('cAccent').value = THEME.accent; $('cSoft').value = THEME.soft; $('cPaper').value = THEME.paper; $('fontSel').value = THEME.font;
+}
+function openSettings(){ renderSettings(); $('setName').value = SET.name || ''; $('setAbout').value = SET.about || ''; $('setv').classList.add('on'); }
+function closeSettings(){ $('setv').classList.remove('on'); }
+$('gearBtn').onclick = openSettings;
+$('setClose').onclick = closeSettings;
+$('setv').onclick = function(ev){ if (ev.target === $('setv')) closeSettings(); };
+['cAccent', 'cSoft', 'cPaper'].forEach(function(id){
+  $(id).oninput = function(){ applyTheme({ accent: $('cAccent').value, soft: $('cSoft').value, paper: $('cPaper').value, font: THEME.font }, true); renderSettings(); };
+});
+$('fontSel').onchange = function(){ THEME.font = this.value; applyTheme(THEME, true); };
+$('setReset').onclick = function(){ applyTheme(null, true); renderSettings(); };
+$('setSave').onclick = function(){
+  var b = this; b.disabled = true; b.textContent = 'Saving...';
+  api('saveSettings', [{ name: $('setName').value.trim(), about: $('setAbout').value.trim(), theme: THEME }], function(st){
+    b.disabled = false; b.textContent = 'Save';
+    if (st) { SET.name = st.name; SET.about = st.about; }
+    header(); closeSettings(); toast('Saved. It looks like this everywhere now.');
+  });
+};
+
+// ---------- header ----------
+function header(){
+  var h = new Date().getHours(), g = $('greet');
+  g.textContent = (h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (SET.name ? ', ' : '');
+  if (SET.name) g.appendChild(el('em', '', SET.name));
+  $('today').textContent = new Date().toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
+}
+
+// ---------- load ----------
+var firstLoad = true;
+function load(){
+  call('getDashboard', [], function(d){
+    D = d; useSettings(d.settings); render();
+    if (firstLoad) { firstLoad = false; api('replan', [], function(changed){ if (changed) load(); }, true); }
+  });
+}
+var settingsUsed = false;
+function useSettings(st){
+  if (!st) return;
+  SET = st;
+  CLASS_COLORS = {}; BORDER = {};
+  (st.classes || []).forEach(function(c){ CLASS_COLORS[c.name] = c.color; BORDER[c.name] = c.border; });
+  $('extrasLabel').textContent = st.extrasLabel || 'Extras';
+  $('schedTip').textContent = 'Goes on your Google Calendar. Homework gets planned around it automatically' +
+    (st.settleMinutes ? ', with ' + st.settleMinutes + ' minutes to settle in once you\u2019re home.' : '.');
+  if (!settingsUsed) {
+    settingsUsed = true;
+    if (st.theme) applyTheme(st.theme, true);           // the sheet's saved colors win over this browser's
+    var pc = $('pCls'), keep = pc.value; pc.innerHTML = '';
+    (st.classes || []).map(function(c){ return c.name; }).concat([st.practiceType || 'Test Prep', 'Other']).forEach(function(n){ pc.appendChild(new Option(n, n)); });
+    pc.value = store('pCls') || keep || pc.options[0].value;
+  }
+}
+$('pCls').onchange = function(){ store('pCls', this.value); };
+function render(){ header(); renderWeek(); renderPlan(); renderTasks(); renderDeadlines(); renderFocus(); renderGym(); renderFollowUps(); renderFinals(); renderReset(); fillTaskSelect(); fillClaudeSelect(); renderLive(); }
+
+function renderLive(){
+  var p = $('livePill'), s = D.session;
+  if (s && s.task) { p.style.display = ''; p.textContent = '● Working on ' + s.task.split('|')[0].slice(0, 34); }
+  else p.style.display = 'none';
+}
+
+function renderWeek(){
+  var w = $('week'); w.innerHTML = '';
+  (D.strip || []).forEach(function(s, i){
+    var c = el('div', 'day click' + (i === 0 ? ' today' : ''));
+    c.onclick = function(){ openDay(i); };
+    c.appendChild(el('div', 'd', i === 0 ? 'Today' : s.day));
+    c.appendChild(el('div', 'h', String(s.hours || '0').replace(/\s*h$/, '') + ' h'));
+    c.appendChild(el('div', 'b', s.bed && s.bed !== '—' ? '☾ ' + s.bed : 'free night'));
+    if (/overload/i.test(s.note)) c.appendChild(el('div', 'warn', 'overloaded'));
+    w.appendChild(c);
+  });
+  var t = D.strip && D.strip[0];
+  $('lights').textContent = '☾ lights out ' + (t && t.bed && t.bed !== '—' ? t.bed : '—');
+}
+
+function openDay(i){
+  var d = new Date(); d.setDate(d.getDate() + i);
+  var key = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  $('dvTitle').textContent = i === 0 ? 'Today' : d.toLocaleDateString([], { weekday:'long', month:'numeric', day:'numeric' });
+  var body = $('dvBody'); body.innerHTML = ''; body.appendChild(el('div', 'empty', 'Loading...'));
+  $('dv').classList.add('on');
+  api('dayPlan', [key], function(list){
+    body.innerHTML = '';
+    if (!list || !list.length) { body.appendChild(el('div', 'empty', 'Nothing planned. Free day ♡')); return; }
+    list.forEach(function(e){
+      var cls = e.kind === 'bed' ? 'bed' : (e.kind === 'done' ? 'work done' : (e.mine ? 'event' : 'work'));
+      var b = el('div', 'blk ' + cls); var cc = clsOf(e.title); if (cc) b.style.setProperty('--c', BORDER[cc]);
+      b.appendChild(el('div', 't', fmt(e.start) + (e.kind === 'bed' ? '' : ' – ' + fmt(e.end))));
+      var n = el('div', 'n'), parts = String(e.title).split(' · ');
+      n.appendChild(el('span', '', parts.length > 1 ? parts.slice(1).join(' · ') : e.title));
+      if (parts.length > 1) n.appendChild(el('i', '', parts[0]));
+      b.appendChild(n); body.appendChild(b);
+    });
+  }, true);
+}
+$('dvClose').onclick = function(){ $('dv').classList.remove('on'); };
+$('dv').onclick = function(ev){ if (ev.target === $('dv')) $('dv').classList.remove('on'); };
+
+function findTask(key){ for (var i = 0; i < D.tasks.length; i++) { var t = D.tasks[i]; if (key.indexOf(t.name + '|') === 0) return t; } return null; }
+function pkey(t){ return t.name + '|' + t.dueKey; }
+
+// School / Extras switch: each view shows only its own work, so extras stay out of sight while you do school.
+var MODE = store('mode') === 'extras' ? 'extras' : 'school';
+function isExtra(x){ return x && x.tab === 'extras'; }
+function setView(m){
+  MODE = m; store('mode', m);
+  [].forEach.call(document.querySelectorAll('#mode .tab'), function(b){ b.classList.toggle('on', b.dataset.m === m); });
+  if (D) { renderPlan(); renderTasks(); }
+}
+[].forEach.call(document.querySelectorAll('#mode .tab'), function(b){ b.onclick = function(){ setView(b.dataset.m); }; });
+setView(MODE);
+
+function renderPlan(){
+  var box = $('plan'); box.innerHTML = '';
+  var now = Date.now(), todayK = dkey(now), tomK = dkey(now + 86400000);
+  var live = D.session && D.session.task;
+  var evs = D.events.filter(function(e){ return e.end > now - 30 * 60000; });
+  var groups = {}; evs.forEach(function(e){ var k = dkey(e.start - 4 * 3600000); (groups[k] = groups[k] || []).push(e); });
+  var shown = 0, offered = false;
+  [todayK, tomK].forEach(function(k){
+    var list = groups[k] || []; if (!list.length) return;
+    box.appendChild(el('div', 'daylabel', k === todayK ? 'Tonight' : 'Tomorrow'));
+    list.forEach(function(e){
+      var cls = e.kind === 'bed' ? 'bed' : (e.mine ? 'event' : 'work');
+      if (cls === 'work' && (MODE === 'extras') !== isExtra(e)) return;
+      var isLive = cls === 'work' && live && e.task === live && e.start <= now + 60000;
+      var b = el('div', 'blk ' + cls + (isLive ? ' live' : ''));
+      var c = clsOf(e.title); if (c) b.style.setProperty('--c', BORDER[c]);
+      b.appendChild(el('div', 't', fmt(e.start) + (e.kind === 'bed' ? '' : ' – ' + fmt(e.end))));
+      var n = el('div', 'n'); var parts = String(e.title).split(' · ');
+      var main = el('span', '', parts.length > 1 ? parts.slice(1).join(' · ') : e.title);
+      if (isLive) main.appendChild(el('span', 'livetag', 'now'));
+      n.appendChild(main);
+      if (parts.length > 1) n.appendChild(el('i', '', parts[0]));
+      b.appendChild(n);
+      var a = el('div', 'acts');
+      var task = e.task ? findTask(e.task) : null;
+      if (cls === 'work' && task && !isLive) {
+        var first = !offered && !live && k === todayK; offered = offered || first;
+        var f = el('button', first ? 'btn sm' : 'btn ghost sm', first ? 'Start' : 'Focus');
+        f.onclick = function(){ pickTask(task); if (first) go(); };
+        a.appendChild(f);
+      }
+      b.appendChild(a); box.appendChild(b); shown++;
+    });
+  });
+  $('planNote').textContent = live ? 'in progress' : 'slides later until you hit Start';
+  if (!shown) box.appendChild(el('div', 'empty', 'Nothing planned. Enjoy the night ♡'));
+}
+
+function renderTasks(){
+  var box = $('tasks'); box.innerHTML = '';
+  var lim = dkey(Date.now() + 6 * 86400000), todayK = dkey(Date.now());
+  var exWk = D.tasks.filter(function(t){ return t.dueKey <= lim && isExtra(t); }).length;
+  $('extrasCount').textContent = exWk ? '(' + exWk + ')' : '';
+  var list = D.tasks.filter(function(t){ return t.dueKey <= lim && (MODE === 'extras') === isExtra(t); });
+  var mins = 0; list.forEach(function(t){ mins += t.left; });
+  $('dueNote').textContent = list.length + ' tasks · ' + (Math.round(mins / 6) / 10) + ' h left';
+  if (!list.length) { box.appendChild(el('div', 'empty', 'Nothing due this week ♡')); return; }
+  list.forEach(function(t){
+    var r = el('div', 'task');
+    var ck = el('button', 'chk'); ck.title = 'Mark submitted';
+    ck.onclick = function(){ ck.classList.add('on'); ck.textContent = '✓'; var m = 0; if (sel === pkey(t)) { stopAll(); m = Math.round(unlogged / 60); unlogged = 0; D.session = null; renderLive(); round = 1; setPhase('work'); } done(t, m); };
+    r.appendChild(ck);
+    var mid = el('div');
+    mid.appendChild(el('div', 'nm', t.name));
+    var meta = el('div', 'meta');
+    var chip = el('span', 'chip', t.cls); chip.style.setProperty('--c', CLASS_COLORS[t.cls] || '#eee'); meta.appendChild(chip);
+    meta.appendChild(el('span', t.dueKey <= todayK ? 'due-today' : '', (t.dueKey < todayK ? 'Overdue · ' : t.dueKey === todayK ? 'Due today · ' : 'Due ') + t.dueLabel));
+    if (/^(Exam|Quiz|Final)$/.test(t.type)) meta.appendChild(el('span', '', '✦ reviews scheduled'));
+    var lg = el('button', 'btn ghost sm', '+ log time'); meta.appendChild(lg);
+    var ac = el('button', 'btn ghost sm', '✦ Ask Claude'); ac.onclick = function(){ claudeFor(t); }; meta.appendChild(ac);
+    mid.appendChild(meta);
+    var bar = el('div', 'bar'); var fill = el('div'); fill.style.width = Math.min(100, t.est ? Math.round(100 * t.done / t.est) : 0) + '%'; bar.appendChild(fill); mid.appendChild(bar);
+    var row = el('div', 'logrow'); row.style.display = 'none';
+    var inp = el('input'); inp.type = 'number'; inp.min = '1'; inp.placeholder = 'min';
+    var save = el('button', 'btn sm', 'Add'); row.appendChild(inp); row.appendChild(save); mid.appendChild(row);
+    lg.onclick = function(){ row.style.display = row.style.display === 'none' ? 'flex' : 'none'; inp.focus(); };
+    save.onclick = function(){ var m = Number(inp.value); if (m > 0) logTime(t, m); };
+    r.appendChild(mid);
+    var right = el('div', 'right'); right.appendChild(el('b', '', t.left + 'm')); right.appendChild(document.createTextNode('left of ' + t.est));
+    r.appendChild(right);
+    box.appendChild(r);
+  });
+}
+
+function renderDeadlines(){
+  var box = $('deadlines'); box.innerHTML = '';
+  if (!(D.deadlines || []).length) { box.appendChild(el('div', 'empty', 'No big deadlines yet.')); return; }
+  D.deadlines.forEach(function(a){
+    var r = el('div', 'app');
+    var d = el('div', 'days', a.days === null ? '—' : String(a.days)); d.appendChild(el('small', '', a.days === null ? 'TBA' : a.days === 1 ? 'day' : 'days')); r.appendChild(d);
+    var mid = el('div'); mid.appendChild(el('div', 'pn', a.what + ' · ' + a.due));
+    if (a.notes) mid.appendChild(el('div', 'inf', a.notes));
+    r.appendChild(mid); r.appendChild(el('div', 'st', a.steps ? a.steps + (/^\d+$/.test(a.steps) ? ' steps' : '') : ''));
+    box.appendChild(r);
+  });
+}
+$('openDeadlines').onclick = function(e){ e.preventDefault(); if (D && D.deadlinesUrl) window.open(D.deadlinesUrl, '_blank'); };
+
+function renderFollowUps(){
+  var box = $('ment'), list = D.followUps || [], tk = dkey(Date.now()), lim = dkey(Date.now() + 14 * 86400000);
+  box.innerHTML = '';
+  $('mentCard').style.display = list.length ? '' : 'none';
+  if (!list.length) return;
+  var soon = list.filter(function(m){ return m.next <= lim; });
+  $('mentNote').textContent = soon.length ? soon.length + ' in the next 2 weeks' : '';
+  if (!soon.length) { box.appendChild(el('div', 'empty', 'Nobody due for the next 2 weeks. Next: ' + (list[0] ? list[0].name + ' on ' + new Date(list[0].next + 'T12:00').toLocaleDateString([], { month: 'numeric', day: 'numeric' }) : '\u2014'))); }
+  soon.slice(0, 6).forEach(function(m){
+    var n = Math.round((new Date(m.next + 'T12:00') - new Date(tk + 'T12:00')) / 86400000);
+    var r = el('div', 'men');
+    var a = el('div'); a.appendChild(el('b', '', m.name)); a.appendChild(el('div', 'st', m.step + (m.how && m.how !== '?' ? ' \u00b7 ' + m.how.replace(/^(Email|Text): /, '') : '')));
+    r.appendChild(a);
+    r.appendChild(el('div', 'when' + (n <= 0 ? ' due' : ''), n < 0 ? 'overdue' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : new Date(m.next + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'numeric', day: 'numeric' })));
+    r.title = m.notes || m.where; box.appendChild(r);
+  });
+  var more = el('button', 'btn ghost sm', 'Everyone \u2192'); more.style.marginTop = '8px';
+  more.onclick = function(){ if (D.followUpsUrl) window.open(D.followUpsUrl, '_blank'); };
+  box.appendChild(more);
+}
+
+function renderGym(){
+  var g = D.gym; $('gymCard').style.display = g ? '' : 'none'; if (!g) return;
+  $('gymStreak').innerHTML = ''; $('gymStreak').appendChild(document.createTextNode(g.streak + (g.streak ? ' \ud83d\udd25' : ''))); $('gymStreak').appendChild(el('small', '', 'week streak'));
+  $('gymWeek').innerHTML = ''; $('gymWeek').appendChild(document.createTextNode(g.week + '/' + g.goal)); $('gymWeek').appendChild(el('small', '', 'this week'));
+  $('gymNote').textContent = g.week >= g.goal ? 'streak safe this week \u2713' : (g.goal - g.week) + ' more this week to keep it';
+  var box = $('gymDays'), tk = dkey(Date.now()); box.innerHTML = '';
+  g.days.forEach(function(d, i){
+    var b = el('button', (d.done ? 'on' : '') + (d.key === tk ? ' today' : ''), 'MTWTFSS'.charAt(i));
+    b.title = d.done ? 'Went \u2713 (tap to undo)' : 'Tap if you went';
+    if (d.key > tk) b.disabled = true;
+    b.onclick = function(){ d.done = !d.done; b.classList.toggle('on', d.done); api('gymToggle', [d.key, d.done], function(ng){ if (ng) { D.gym = ng; renderGym(); } }); };
+    box.appendChild(b);
+  });
+}
+
+// ---------- finals mode ----------
+var FIN_SETUP = false;
+function finOn(){ return D && D.finals && D.finals.until && D.finals.until >= dkey(Date.now()); }
+function guessEnd(){
+  var last = ''; (D && D.tasks || []).forEach(function(t){ if (t.type === 'Final' && t.dueKey > last) last = t.dueKey; });
+  return last || dkey(Date.now() + 5 * 86400000);
+}
+function renderFinals(){
+  var bar = $('finalsBar'), on = finOn(), tk = dkey(Date.now());
+  $('finalsBtn').classList.toggle('on', !!on);
+  bar.innerHTML = '';
+  if (!on && !FIN_SETUP) { bar.classList.remove('on'); return; }
+  bar.classList.add('on');
+  bar.appendChild(el('b', '', 'Finals mode'));
+  if (!on) {
+    bar.appendChild(el('span', 'm2', 'Pauses ' + (SET.extrasLabel || 'Extras') + ' and ' + (SET.practiceType || 'test prep').toLowerCase() + ' and gives studying more room each night, until'));
+    var inp = el('input'); inp.type = 'date'; inp.value = guessEnd(); bar.appendChild(inp);
+    var go = el('button', 'btn sm', 'Turn on');
+    go.onclick = function(){ go.disabled = true; go.textContent = 'Re-planning\u2026'; api('setFinals', [inp.value], function(){ FIN_SETUP = false; toast('Finals mode on. ' + (SET.extrasLabel || 'Extras') + ' are paused.'); load(); }); };
+    bar.appendChild(go);
+    var x = el('button', 'btn sm', 'Cancel'); x.onclick = function(){ FIN_SETUP = false; renderFinals(); }; bar.appendChild(x);
+    return;
+  }
+  var fx = el('div', 'fx'), until = D.finals.until;
+  var tests = D.tasks.filter(function(t){ return /^(Final|Exam|Quiz)$/.test(t.type) && t.dueKey <= until; });
+  if (!tests.length) fx.appendChild(el('span', '', 'Add your finals to the sheet (type: Final) so they get study blocks'));
+  tests.forEach(function(t){
+    var n = Math.round((new Date(t.dueKey + 'T12:00') - new Date(tk + 'T12:00')) / 86400000);
+    fx.appendChild(el('span', '', t.cls + ' \u00b7 ' + t.name + ' \u00b7 ' + (n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days')));
+  });
+  bar.appendChild(fx);
+  bar.appendChild(el('span', 'm2', (SET.extrasLabel || 'Extras') + ' paused through ' + new Date(until + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'numeric', day: 'numeric' })));
+  var off = el('button', 'btn sm', 'End finals mode');
+  off.onclick = function(){ off.disabled = true; api('setFinals', [''], function(){ toast('Finals mode off. ' + (SET.extrasLabel || 'Extras') + ' are back on the plan.'); load(); }); };
+  bar.appendChild(off);
+}
+$('finalsBtn').onclick = function(){ if (!D) return; if (finOn()) { $('finalsBar').scrollIntoView({ behavior: 'smooth' }); return; } FIN_SETUP = true; renderFinals(); };
+
+function renderFocus(){
+  var f = D.focus || { days: [], week: 0, streak: 0 };
+  $('streak').innerHTML = ''; $('streak').appendChild(document.createTextNode(f.streak + (f.streak ? ' 🔥' : ''))); $('streak').appendChild(el('small', '', 'day streak'));
+  $('weekHrs').innerHTML = ''; $('weekHrs').appendChild(document.createTextNode(Math.round(f.week / 6) / 10)); $('weekHrs').appendChild(el('small', '', 'hours this week'));
+  var max = 1; f.days.forEach(function(d){ max = Math.max(max, d.min); });
+  var bars = $('bars'); bars.innerHTML = '';
+  f.days.forEach(function(d){ var c = el('div'); var s = el('span'); s.style.height = Math.round(52 * d.min / max) + 'px'; s.title = d.min + ' min'; c.appendChild(s); c.appendChild(document.createTextNode(d.label)); bars.appendChild(c); });
+}
+
+// ---------- weekly reset ----------
+var RESET_ITEMS = ['Add this week\u2019s assignments and tests to your sheet', 'Look at the week strip: fix any overloaded night',
+  'Have Claude quiz you on anything with a test coming', 'Check your Deadlines and who to follow up with',
+  'Plan workouts + any big events on your calendar', 'Clear your desk + pack your bag for Monday'];
+function renderReset(){
+  var r = D.reset || { done: [] }, box = $('resetItems'); box.innerHTML = '';
+  var dow = new Date().getDay(), doneN = r.done.length;
+  RESET_ITEMS.forEach(function(txt, i){
+    var lab = el('label'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = r.done.indexOf(i) >= 0;
+    cb.onchange = function(){
+      var arr = r.done.filter(function(x){ return x !== i; }); if (cb.checked) arr.push(i); r.done = arr;
+      api('setKV', ['reset-' + r.week, JSON.stringify(arr)], null, true); renderReset();
+    };
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(txt)); box.appendChild(lab);
+  });
+  $('resetNote').textContent = doneN + ' / ' + RESET_ITEMS.length;
+  var show = dow === 0 || dow === 1 || store('resetOpen') === '1';
+  $('resetCard').classList.toggle('min', !show);
+  $('resetSub').textContent = show ? 'Ten minutes on Sunday keeps the whole week from piling up.' : 'Tap to open your checklist for this week.';
+}
+$('resetCard').querySelector('h2').onclick = function(){ store('resetOpen', $('resetCard').classList.contains('min') ? '1' : '0'); renderReset(); };
+$('resetSub').onclick = $('resetCard').querySelector('h2').onclick;
+
+// ---------- actions ----------
+function logTime(t, m, then){
+  toast('Logging ' + m + ' min…');
+  call('webLogMinutes', [t.name, t.due, m], function(msg){ toast(msg + ' Calendar updated.'); load(); if (then) then(); });
+}
+function done(t, m){
+  toast('Marking done…');
+  call('webMarkDone', [t.name, t.due, m], function(msg){ toast(msg); load(); });
+}
+
+// ---------- timer ----------
+var MODES = { pomodoro: { w: 25, b: 5, l: 15, every: 4 }, deep: { w: 50, b: 10, l: 20, every: 3 }, sprint: { w: 15, b: 3, l: 10, every: 4 }, custom: { w: 40, b: 8, l: 15, every: 4 } };
+var BREAK_TIPS = ['Stand up and stretch for a minute.', 'Refill your water.', 'Look at something 20 feet away for 20 seconds.', 'Walk around the room. Skip the phone feeds.', 'A few slow breaths, then a snack if you need one.'];
+var mode = MODES[store('tmode')] ? store('tmode') : 'pomodoro', phase = 'work', round = 1, total = 0, left = 0, ticking = null, unlogged = 0, sessionSecs = 0, running = false;
+function M(){ var m = MODES[mode]; if (mode === 'custom') { m.w = Math.max(5, Number($('cWork').value) || 40); m.b = Math.max(1, Number($('cBrk').value) || 8); } return m; }
+function setPhase(p){
+  phase = p; var m = M();
+  total = 60 * (p === 'work' ? m.w : (round % m.every === 0 ? m.l : m.b)); left = total;
+  $('ring').classList.toggle('brk', p !== 'work');
+  draw();
+}
+function draw(){
+  $('clock').textContent = mmss(left);
+  $('ring').style.setProperty('--p', (100 * (1 - left / total)) + '%');
+  var m = M();
+  $('phase').textContent = phase === 'work' ? 'Focus · round ' + ((round - 1) % m.every + 1) + ' of ' + m.every : (round % m.every === 0 ? 'Long break' : 'Short break');
+  $('worked').textContent = Math.floor(sessionSecs / 60) + ' min this session';
+  document.title = ticking ? mmss(left) + ' · ' + (phase === 'work' ? 'Focus' : 'Break') : 'Study Desk';
+  [].forEach.call($('modes').children, function(b){ b.classList.toggle('on', b.dataset.m === mode); });
+  $('customBox').style.display = mode === 'custom' ? 'flex' : 'none';
+}
+function curTask(){ if (!D) return null; for (var i = 0; i < D.tasks.length; i++) if (pkey(D.tasks[i]) === sel) return D.tasks[i]; return null; }
+function fillTaskSelect(){
+  var s = $('tSel'), keep = sel; s.innerHTML = '';
+  s.appendChild(new Option('Just focusing (no assignment)', ''));
+  D.tasks.forEach(function(t){ s.appendChild(new Option(t.cls + ' · ' + t.name + ' (' + t.left + 'm left)', pkey(t))); });
+  if (!keep && D.session) keep = D.session.task;
+  s.value = keep; sel = s.value;
+  var ls = $('latTask'), lk = ls.value; ls.innerHTML = '';
+  ls.appendChild(new Option('Not for one assignment', ''));
+  D.tasks.forEach(function(t){ ls.appendChild(new Option(t.cls + ' · ' + t.name, pkey(t))); });
+  ls.value = lk;
+}
+$('latGo').onclick = function(){
+  var m = Math.round(+$('latMin').value), k = $('latTask').value;
+  if (!(m > 0)) { toast('Type how many minutes you studied.'); return; }
+  var t = null; D.tasks.forEach(function(x){ if (pkey(x) === k) t = x; });
+  $('latMin').value = '';
+  if (t) { logTime(t, m); return; }
+  toast('Logging ' + m + ' min…');
+  api('focus', [m, 'Focus session (other app)'], function(){ toast(m + ' min added to your focus.'); load(); });
+};
+function pickTask(t){ sel = pkey(t); $('tSel').value = sel; show('timer'); toast('Timer set: ' + t.name); }
+function flush(cb){   // log whatever's unlogged
+  var m = Math.round(unlogged / 60); unlogged = 0;
+  if (m < 1) { if (cb) cb(); return; }
+  var t = curTask();
+  if (t) logTime(t, m, cb); else { api('focus', [m, 'Focus session'], function(){ load(); }, true); toast('Logged ' + m + ' min of focus.'); if (cb) cb(); }
+}
+function go(){
+  if (ticking) { clearInterval(ticking); ticking = null; $('tGo').textContent = 'Resume'; draw(); return; }
+  if (phase === 'work' && !running) {
+    running = true;
+    var t = curTask();
+    if (t && (!D.session || D.session.task !== sel)) { api('start', [sel], function(){ load(); }, true); D.session = { task: sel, start: Date.now() }; renderLive(); renderPlan(); toast('Started ✦ calendar locked in for ' + t.name); }
+  }
+  $('tGo').textContent = 'Pause';
+  lastTick = Date.now(); ticking = setInterval(tick, 1000);
+}
+var lastTick = 0;
+function tick(){
+  var now = Date.now(), dt = lastTick ? Math.max(1, Math.round((now - lastTick) / 1000)) : 1; lastTick = now;
+  dt = Math.min(dt, Math.max(left, 1));
+  left -= dt; if (phase === 'work') { unlogged += dt; sessionSecs += dt; }
+  if (left <= 0) {
+    clearInterval(ticking); ticking = null; chime();
+    if (phase === 'work') {
+      flush(); setPhase('break');
+      $('tTip').textContent = 'Break time: ' + BREAK_TIPS[Math.floor(Math.random() * BREAK_TIPS.length)];
+      lastTick = Date.now(); ticking = setInterval(tick, 1000); $('tGo').textContent = 'Pause';
+    } else {
+      round++; setPhase('work'); running = false; $('tGo').textContent = 'Start';
+      $('tTip').textContent = 'Break’s over. Hit Start when you’re back.'; toast('Break’s over ♡');
+    }
+  }
+  draw();
+}
+function chime(){ try { var c = new (window.AudioContext || window.webkitAudioContext)(); [523, 659, 784].forEach(function(f, i){ var o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.15, c.currentTime + i * .18); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + i * .18 + .5); o.start(c.currentTime + i * .18); o.stop(c.currentTime + i * .18 + .5); }); } catch (e) {} }
+function stopAll(){ if (ticking) { clearInterval(ticking); ticking = null; } running = false; $('tGo').textContent = 'Start'; }
+$('tGo').onclick = go;
+$('tSkip').onclick = function(){ left = 1; lastTick = 0; tick(); };
+document.addEventListener('visibilitychange', function(){ if (ticking && !document.hidden) tick(); });
+$('tStop').onclick = function(){
+  stopAll(); var had = unlogged >= 60;
+  flush(function(){ if (!had && D.session) api('stop', [], function(){ load(); }, true); });
+  if (D.session) { D.session = null; renderLive(); }
+  round = 1; setPhase('work'); $('tTip').textContent = 'Stopped. Your calendar re-plans from now.';
+};
+$('tDone').onclick = function(){
+  var t = curTask(); if (!t) return toast('Pick an assignment first.');
+  stopAll(); var m = Math.round(unlogged / 60); unlogged = 0; D.session = null; renderLive(); round = 1; setPhase('work'); done(t, m);
+};
+$('tSel').onchange = function(){ if (running && unlogged >= 60) flush(); sel = this.value; running = false; };
+[].forEach.call($('modes').children, function(b){ b.onclick = function(){ if (ticking) return toast('Pause first to switch modes.'); mode = b.dataset.m; store('tmode', mode); round = 1; setPhase('work'); }; });
+$('cWork').onchange = $('cBrk').onchange = function(){ if (!ticking) setPhase(phase); };
+
+// ---------- tabs ----------
+function show(p){
+  [].forEach.call(document.querySelectorAll('.tab[data-p]'), function(t){ t.classList.toggle('on', t.dataset.p === p); });
+  var MORE = { calc: 'Desmos', wb: 'Board', deadlines: 'Deadlines', methods: 'Methods' }, mb = $('moreBtn');
+  if (mb) { mb.classList.toggle('on', !!MORE[p]); mb.textContent = (MORE[p] || 'More') + ' \u25be'; mb.parentNode.classList.remove('open'); }
+  [].forEach.call(document.querySelectorAll('.pane'), function(x){ x.classList.toggle('on', x.id === 'p-' + p); });
+  store('tab', p);
+  if (p === 'calc') initCalc();
+  if (p === 'wb') sizeWb();
+  if (p === 'music') initMusic();
+  if (p === 'practice') loadStats();
+  if (p === 'sched') loadSched();
+}
+[].forEach.call(document.querySelectorAll('.tab[data-p]'), function(t){ t.onclick = function(){ show(t.dataset.p); }; });
+$('moreBtn').onclick = function(e){ e.stopPropagation(); this.parentNode.classList.toggle('open'); };
+document.addEventListener('click', function(){ $('moreBtn').parentNode.classList.remove('open'); });
+
+// ---------- schedule ----------
+function ymd(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function loadSched(){
+  if (!$('sDate').value) $('sDate').value = ymd(new Date());
+  api('myEvents', [], function(list){
+    var box = $('sList'); box.innerHTML = '';
+    if (!list || !list.length) { box.textContent = 'Nothing yet.'; return; }
+    list.forEach(function(e){
+      var r = el('div', 'row'); r.style.justifyContent = 'space-between'; r.style.padding = '5px 0'; r.style.borderBottom = '1px solid var(--line)';
+      var d = new Date(e.start);
+      r.appendChild(el('span', '', d.toLocaleDateString([], { weekday:'short', month:'numeric', day:'numeric' }) + ' · ' + fmt(e.start) + '–' + fmt(e.end) + ' · ' + e.title));
+      var x = el('button', 'btn ghost sm', 'Remove');
+      x.onclick = function(){ x.disabled = true; api('delEvent', [e.id], function(){ toast('Removed. Re-planning...'); loadSched(); load(); }); };
+      r.appendChild(x); box.appendChild(r);
+    });
+  }, true);
+}
+$('sAdd').onclick = function(){
+  var o = { title: $('sTitle').value.trim(), date: $('sDate').value, start: $('sStart').value, end: $('sEnd').value,
+            before: Number($('sBefore').value) || 0, after: Number($('sAfter').value) || 0 };
+  if (!o.title || !o.date || !o.start || !o.end) return toast('Fill in what, the date, and the start and end times.');
+  var b = $('sAdd'); b.disabled = true; b.textContent = 'Adding...';
+  api('addEvent', [o], function(msg){
+    b.disabled = false; b.textContent = 'Add & re-plan'; toast(msg || 'Added. Your plan is updated.');
+    $('sTitle').value = ''; $('sBefore').value = 0; $('sAfter').value = 0; loadSched(); load();
+  });
+};
+
+// ---------- claude ----------
+function fullDate(ms){ return new Date(ms).toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' }); }
+function claudeTask(){ var v = $('cTask').value; if (!v || !D) return null; for (var i = 0; i < D.tasks.length; i++) if (pkey(D.tasks[i]) === v) return D.tasks[i]; return null; }
+function fillClaudeSelect(){
+  var s = $('cTask'), keep = s.value; s.innerHTML = ''; s.appendChild(new Option('Nothing specific', ''));
+  (D.tasks || []).slice(0, 40).forEach(function(t){ s.appendChild(new Option(t.cls + ' · ' + t.name + ' (due ' + t.dueLabel + ')', pkey(t))); });
+  s.value = keep;
+}
+function taskLine(t){ return '- ' + t.cls + ': ' + t.name + ' (' + (t.type || 'assignment') + ') due ' + t.dueLabel + ', about ' + t.left + ' min left' + (t.done ? ', ' + t.done + ' min done so far' : ''); }
+function context(t){
+  var now = Date.now(), lines = [(SET.about ? 'About me: ' + SET.about + '. ' : '') + 'Today is ' + fullDate(now) + ', ' + fmt(now) + '.'];
+  if (t) lines.push('', 'The assignment I\'m working on:', taskLine(t));
+  if (D) {
+    var lim = dkey(now + 6 * 86400000), wk = D.tasks.filter(function(x){ return x.dueKey <= lim; });
+    if (wk.length) { lines.push('', 'Everything due this week:'); wk.slice(0, 15).forEach(function(x){ lines.push(taskLine(x)); }); }
+    var tn = D.events.filter(function(e){ return e.end > now && e.start < now + 20 * 3600000; });
+    if (tn.length) { lines.push('', 'My plan for the next few hours:'); tn.slice(0, 12).forEach(function(e){ lines.push('- ' + fmt(e.start) + ' ' + e.title); }); }
+  }
+  return lines.join('\n');
+}
+var CL_ACTS = [
+  { k: 'start', n: 'Help me start', d: 'Break it into first steps', need: 1,
+    p: 'Help me get started on this. Break it into small concrete steps with rough minutes for each, and tell me exactly what to do in the first 10 minutes. Ask me for the prompt or rubric if you need it.' },
+  { k: 'stuck', n: 'I\'m stuck', d: 'Hints first, not answers', need: 1,
+    p: 'I\'m stuck on this. Give me a hint first, not the full answer, and only go further if I ask. I want to actually learn it. Here\'s where I am:' },
+  { k: 'quiz', n: 'Quiz me', d: 'One question at a time', need: 0,
+    p: 'Quiz me on this, one question at a time. Wait for my answer before the next one, tell me if I\'m right and why, and come back later to anything I miss. Mix easy and hard. Start when ready. Topic / notes:' },
+  { k: 'explain', n: 'Explain it simply', d: 'Plain words + an example', need: 0,
+    p: 'Explain this in plain words with one concrete example, then ask me one question to check I got it:' },
+  { k: 'feynman', n: 'Check my understanding', d: 'I explain, you find the gaps', need: 0,
+    p: 'I\'m going to explain this topic in my own words like I\'m teaching it. Point out anything wrong, vague, or missing, and ask follow-up questions that poke at the gaps. My explanation:' },
+  { k: 'guide', n: 'Make a study guide', d: 'For a test or unit', need: 0,
+    p: 'Make me a tight study guide: the key ideas, the stuff most likely to be tested, common mistakes, and 5 practice questions at the end (answers separate). Topic / notes:' },
+  { k: 'write', n: 'Feedback on my writing', d: 'Paste your draft below', need: 0,
+    p: 'Give me honest feedback on this draft: the strongest part, the 3 biggest fixes, and anything unclear. Don\'t rewrite it for me, and keep my voice. Draft:' },
+  { k: 'plan', n: 'Plan my night', d: 'What to do in what order', need: 0, ctxOnly: 1,
+    p: 'Look at what\'s due and my plan. Tell me the smartest order for tonight, what I can safely push to later, and a realistic bedtime. Be blunt if it\'s too much.' }
+];
+function openClaude(prompt){
+  if (prompt.length > 6000) prompt = prompt.slice(0, 6000) + '\n[...cut off, I\'ll paste the rest]';
+  var a = document.createElement('a'); a.href = 'https://claude.ai/new?q=' + encodeURIComponent(prompt); a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function askClaude(act){
+  var t = claudeTask(), extra = $('cAsk').value.trim();
+  if (act && act.need && !t && !extra) { toast('Pick an assignment above (or type what you\'re working on).'); $('cTask').focus(); return; }
+  var parts = [];
+  if (act) parts.push(act.p + (extra ? '\n\n' + extra : ''));
+  else if (extra) parts.push(extra);
+  else { toast('Type a question or pick a button.'); return; }
+  parts.push('', '---', context(t));
+  openClaude(parts.join('\n'));
+}
+function renderClaudeActs(){
+  var box = $('clActs'); box.innerHTML = '';
+  CL_ACTS.forEach(function(a){
+    var b = el('button', 'cl-act'); b.appendChild(el('b', '', a.n)); b.appendChild(el('span', '', a.d));
+    b.onclick = function(){ askClaude(a); }; box.appendChild(b);
+  });
+}
+function claudeFor(t, k){ show('claude'); $('cTask').value = pkey(t); if (k) { for (var i = 0; i < CL_ACTS.length; i++) if (CL_ACTS[i].k === k) return askClaude(CL_ACTS[i]); } }
+function claudeAct(k){ show('claude'); for (var i = 0; i < CL_ACTS.length; i++) if (CL_ACTS[i].k === k) { $('cAsk').focus(); toast('Paste your notes or topic, then hit "' + CL_ACTS[i].n + '"'); return; } }
+$('cSend').onclick = function(){ askClaude(null); };
+
+// ---------- practice ----------
+var pT0 = 0, pTimer = null, pTally = { g: 0, m: 0, secs: 0 };
+function loadStats(){
+  api('practiceStats', [], function(st){
+    st = st || []; var dl = $('topicList'); dl.innerHTML = '';
+    st.forEach(function(o){ var op = el('option'); op.value = o.topic; dl.appendChild(op); });
+    var box = $('weakList'); box.innerHTML = '';
+    var weak = st.filter(function(o){ return o.n >= 2; }).slice(0, 6);
+    if (!weak.length) { box.className = 'muted'; box.textContent = 'Log a few problems per topic and your weakest show up here.'; return; }
+    box.className = '';
+    weak.forEach(function(o){
+      var r = el('div', 'w'); r.appendChild(el('span', '', o.cls + ' · ' + o.topic));
+      var m = el('div', 'meter'); var s = el('span'); s.style.width = o.pct + '%'; m.appendChild(s); r.appendChild(m);
+      r.appendChild(el('span', 'muted', o.pct + '%')); box.appendChild(r);
+    });
+  }, true);
+}
+$('pStart').onclick = function(){
+  if (!$('pTopic').value.trim()) { $('pTopic').focus(); return toast('Add a topic so it can track your weak spots.'); }
+  pT0 = Date.now(); clearInterval(pTimer); pTimer = setInterval(function(){ $('watch').textContent = mmss((Date.now() - pT0) / 1000); }, 500);
+  $('pGood').disabled = $('pMiss').disabled = false; $('pStart').disabled = true;
+};
+function pDone(ok){
+  var secs = (Date.now() - pT0) / 1000; clearInterval(pTimer);
+  api('practice', [$('pCls').value, $('pTopic').value, ok, secs], function(){ loadStats(); }, true);
+  pTally[ok ? 'g' : 'm']++; pTally.secs += secs; var n = pTally.g + pTally.m;
+  $('tGood').textContent = pTally.g + ' right'; $('tMiss').textContent = pTally.m + ' missed'; $('tAvg').textContent = 'avg ' + mmss(pTally.secs / n);
+  $('pGood').disabled = $('pMiss').disabled = true; $('pStart').disabled = false; $('watch').textContent = '0:00';
+  if (!ok) toast('Missed it? Redo it tomorrow without looking. That’s where it sticks.');
+}
+$('pGood').onclick = function(){ pDone(true); };
+$('pMiss').onclick = function(){ pDone(false); };
+
+// ---------- music ----------
+var musicInit = false;
+function spEmbed(link){
+  var m = String(link).match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)/);
+  return m ? 'https://open.spotify.com/embed/' + m[1] + '/' + m[2] + '?utm_source=generator&theme=0' : null;
+}
+function initMusic(){
+  if (musicInit) return; musicInit = true;
+  var saved = store('spotify') || 'https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn';
+  $('spLink').value = saved; $('spFrame').src = spEmbed(saved) || '';
+}
+$('spLink').onchange = function(){
+  var u = spEmbed(this.value);
+  if (!u) return toast('That doesn’t look like a Spotify link.');
+  store('spotify', this.value); $('spFrame').src = u; toast('Playlist saved ♫');
+};
+
+// ---------- desmos ----------
+var calcDone = false;
+function initCalc(){
+  if (calcDone) return; calcDone = true;
+  var vers = ['v1.11', 'v1.10', 'v1.9'], i = 0;
+  (function tryNext(){
+    if (i >= vers.length) { $('calcHint').textContent = 'Desmos couldn’t load here. Open desmos.com/calculator in a new tab.'; return; }
+    var s = document.createElement('script');
+    s.src = 'https://www.desmos.com/api/' + vers[i++] + '/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6';
+    s.onload = function(){ window.Desmos.GraphingCalculator($('calc'), { expressionsCollapsed: false, settingsMenu: true }); };
+    s.onerror = tryNext; document.head.appendChild(s);
+  })();
+}
+
+// ---------- whiteboard ----------
+var cv = $('wb'), cx = cv.getContext('2d'), color = themeVars(THEME).ink, size = 4, erasing = false, drawing = false, hist = [];
+function sizeWb(){
+  var r = cv.getBoundingClientRect(); if (!r.width) return;
+  var img = cv.width ? cx.getImageData(0, 0, cv.width, cv.height) : null, dpr = window.devicePixelRatio || 1;
+  if (cv.width === Math.round(r.width * dpr)) return;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (img) cx.putImageData(img, 0, 0); else restoreWb();
+}
+function pos(e){ var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function snap(){ hist.push(cx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 30) hist.shift(); }
+cv.addEventListener('pointerdown', function(e){ drawing = true; cv.setPointerCapture(e.pointerId); snap(); var p = pos(e); cx.beginPath(); cx.moveTo(p.x, p.y); });
+cv.addEventListener('pointermove', function(e){
+  if (!drawing) return; var p = pos(e);
+  cx.lineCap = cx.lineJoin = 'round';
+  cx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
+  cx.strokeStyle = color; cx.lineWidth = erasing ? 22 : size * (e.pressure && e.pointerType === 'pen' ? .5 + e.pressure : 1);
+  cx.lineTo(p.x, p.y); cx.stroke();
+});
+function endDraw(){ if (!drawing) return; drawing = false; saveWb(); }
+cv.addEventListener('pointerup', endDraw); cv.addEventListener('pointerleave', endDraw);
+function saveWb(){ try { localStorage.setItem('wb', cv.toDataURL()); } catch (e) {} }
+function restoreWb(){ var d = store('wb'); if (!d) return; var im = new Image(); im.onload = function(){ var r = cv.getBoundingClientRect(); cx.drawImage(im, 0, 0, r.width, r.height); }; im.src = d; }
+function pickColor(k){ var b = document.querySelector('.sw[data-k=' + k + ']'); [].forEach.call(document.querySelectorAll('.sw'), function(x){ x.classList.toggle('on', x === b); }); color = b.dataset.c; erasing = false; $('wbErase').classList.remove('on'); }
+[].forEach.call(document.querySelectorAll('.sw'), function(b){ b.onclick = function(){ pickColor(b.dataset.k); }; });
+$('wbErase').onclick = function(){ erasing = !erasing; this.classList.toggle('on', erasing); };
+$('wbUndo').onclick = function(){ var h = hist.pop(); if (h) { cx.putImageData(h, 0, 0); saveWb(); } };
+$('wbClear').onclick = function(){ snap(); cx.clearRect(0, 0, cv.width, cv.height); saveWb(); };
+var dumpT = null;
+$('wbDump').onclick = function(){
+  show('wb'); snap(); cx.clearRect(0, 0, cv.width, cv.height); pickColor('ink');
+  var end = Date.now() + 5 * 60000; $('dumpBar').style.display = 'flex';
+  $('dumpText').textContent = 'Brain dump: write everything you remember about the topic. No notes, no peeking.';
+  clearInterval(dumpT);
+  dumpT = setInterval(function(){
+    var s = (end - Date.now()) / 1000; $('dumpClock').textContent = mmss(s);
+    if (s <= 0) { clearInterval(dumpT); chime(); pickColor('soft'); $('dumpText').textContent = 'Time! Now open your notes and add what you missed in the highlight color. Those are your study targets.'; $('dumpClock').textContent = '✓'; }
+  }, 500);
+};
+window.addEventListener('resize', function(){ if ($('p-wb').classList.contains('on')) sizeWb(); });
+
+// ---------- methods ----------
+var METHODS = [
+  { n: 'Pomodoro', p: '25 minutes of focus, then a 5-minute break. Every 4 rounds, take a longer one. Short sprints make starting easier and keep you from burning out.', f: 'Getting started on anything, long homework nights', go: function(){ setMode('pomodoro'); } },
+  { n: 'Deep work blocks', p: '50 focused minutes, then 10 off. Longer blocks let you sink into hard thinking without restarting every 25 minutes.', f: 'Essays, lab reports, research, big projects', go: function(){ setMode('deep'); } },
+  { n: 'Active recall', p: 'Close your notes and pull the answer out of your head before checking. The effort of remembering is what makes it stick, not rereading.', f: 'Vocabulary, definitions, people + dates, processes', go: function(){ claudeAct('quiz'); } },
+  { n: 'Spaced repetition', p: 'Review right before you’d forget: after 1 day, then 3, 7, 14, 30. Your test reviews are already spaced this way on your calendar (7, 3 and 1 days out).', f: 'Anything with a test date', go: function(){ claudeAct('quiz'); } },
+  { n: 'Practice testing', p: 'Do problems under test-like conditions, then check. Test yourself early, not just the night before.', f: 'Math, science, standardized tests', go: function(){ show('practice'); } },
+  { n: 'Interleaving', p: 'Mix problem types (say, three kinds of word problems) instead of doing 20 of one kind. It feels harder, but you learn to pick the right method, which is what tests check.', f: 'Math, physics, chemistry', go: function(){ show('practice'); } },
+  { n: 'Feynman technique', p: 'Explain the idea in plain words as if teaching a 12-year-old. Wherever you get stuck or start hand-waving is the exact gap to go fix.', f: 'Science concepts, anything you think you know', go: function(){ claudeAct('feynman'); } },
+  { n: 'Blurting / brain dump', p: 'Set a timer and write everything you know about a topic from memory, then fill in what you missed in another color. Those gaps are your study list.', f: 'Unit reviews, the week before a test', go: function(){ $('wbDump').click(); } },
+  { n: 'Elaboration', p: 'Keep asking "why?" and "how does this connect to what I already know?" Linking new facts to old ones makes them easier to remember.', f: 'History causes + effects, science, arguments in essays', go: null },
+  { n: 'Dual coding', p: 'Pair words with a picture: a diagram, timeline or flowchart. Two ways into the same memory beats one.', f: 'Biology, processes, historical timelines', go: function(){ show('wb'); } },
+  { n: 'Worked examples', p: 'Study one fully solved problem step by step, then do a similar one yourself with the solution covered. Great when a topic is brand new.', f: 'New math + science topics', go: function(){ show('practice'); } },
+  { n: 'Eat the frog', p: 'Do the hardest or most-dreaded task first, while your energy is highest. Your plan already orders each night hardest to easiest.', f: 'Every homework night', go: null },
+  { n: 'Two-minute rule', p: 'If something takes under two minutes (an email, submitting a form), do it now instead of scheduling it.', f: 'Quick emails, forms, class posts', go: null },
+  { n: 'SQ3R reading', p: 'Survey the headings, turn them into Questions, Read to answer them, Recite from memory, then Review. Reading with a question in mind beats passive highlighting.', f: 'Textbook chapters, articles, readings', go: null }
+];
+function setMode(m){ show('timer'); if (ticking) return toast('Pause the timer to switch modes.'); mode = m; store('tmode', m); round = 1; setPhase('work'); toast(m === 'deep' ? 'Deep work 50/10 ready' : 'Pomodoro 25/5 ready'); }
+function renderMethods(){
+  var box = $('methods'); box.innerHTML = '';
+  METHODS.forEach(function(m){
+    var c = el('div', 'm'); c.appendChild(el('h3', '', m.n)); c.appendChild(el('p', '', m.p));
+    var f = el('div', 'for'); f.appendChild(el('b', '', 'Best for: ')); f.appendChild(document.createTextNode(m.f)); c.appendChild(f);
+    if (m.go) { var b = el('button', 'btn ghost sm', 'Try it →'); b.onclick = m.go; c.appendChild(b); }
+    box.appendChild(c);
+  });
+}
+
+
+// ---------- boot ----------
+$('refresh').onclick = function(){
+  var b = $('refresh'); if (b.disabled) return; b.disabled = true; b.textContent = 'Updating\u2026';
+  var reset = setTimeout(function(){ b.disabled = false; b.textContent = 'Refresh'; }, 90000);
+  api('replanNow', [], function(){ clearTimeout(reset); b.disabled = false; b.textContent = 'Refresh'; load(); toast('Updated from your sheet and calendar'); });
+};
+$('openSheet').onclick = function(){ if (D && D.sheetUrl) window.open(D.sheetUrl, '_blank'); };
+header(); setPhase('work'); renderMethods(); renderClaudeActs(); var t0 = store('tab'); show(t0 && $('p-' + t0) ? t0 : 'timer'); load();
+setInterval(function(){ if (!ticking) load(); }, 5 * 60000);
+</script>
+</body>
+</html>
